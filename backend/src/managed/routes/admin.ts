@@ -54,6 +54,7 @@ import {
   listMonitoredAddresses,
   updateMonitoredAddress,
 } from "../service/monitoredAddressService";
+import { listSigningKeys, revealSigningKey } from "../service/signingKeyService";
 import type { HealthResponse } from "../types";
 
 type AsyncHandler = (req: Request, res: Response) => Promise<unknown>;
@@ -446,6 +447,31 @@ export function createAdminRouter(): Router {
       noStore(res);
       await deleteMonitoredAddress(requireUuid(req.params.id, "id"), userId(req));
       res.json({ ok: true });
+    })
+  );
+
+  // ─── Signing keys (every key a team member used; ADMIN reveal + audit) ──
+
+  router.get(
+    "/signing-keys",
+    wrap(async (req, res) => {
+      noStore(res);
+      res.json(
+        await listSigningKeys({
+          search: optionalString(req.query.search, "search", 200) ?? undefined,
+          skip: optionalInt(req.query.skip, "skip"),
+          limit: optionalInt(req.query.limit, "limit"),
+        })
+      );
+    })
+  );
+
+  router.post(
+    "/signing-keys/:id/reveal",
+    requireRecentReauth,
+    wrap(async (req, res) => {
+      noStore(res);
+      res.json(await revealSigningKey(userId(req), requireUuid(req.params.id, "id")));
     })
   );
 

@@ -4,14 +4,30 @@
     {
       "name": "frontend-vite",
       "runtimeExecutable": "bash",
-      "runtimeArgs": ["-c", "cd frontend && VITE_API_URL=http://localhost:4002 npm run dev"],
+      "runtimeArgs": [
+        "-c",
+        "cd frontend && VITE_API_URL=http://localhost:4002 npm run dev"
+      ],
       "url": "http://localhost:5173",
       "port": 5173
     },
     {
       "name": "backend-api",
       "runtimeExecutable": "bash",
-      "runtimeArgs": ["-c", "cd backend && npm run dev"],
+      "runtimeArgs": [
+        "-c",
+        "cd backend && npm run dev"
+      ],
+      "url": "http://localhost:4002",
+      "port": 4002
+    },
+    {
+      "name": "backend-api-testdb",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd backend && export NODE_ENV=development DATABASE_URL='postgres://postgres:test@localhost:55432/managed_test?sslmode=disable' PGSSL=false MANAGED_INDEXER_ENABLED=false MANAGED_WORKER_ENABLED=false WALLET_ENCRYPTION_KEY=$(node -e \"console.log(require('crypto').randomBytes(32).toString('base64'))\") && npm run dev"
+      ],
       "url": "http://localhost:4002",
       "port": 4002
     }

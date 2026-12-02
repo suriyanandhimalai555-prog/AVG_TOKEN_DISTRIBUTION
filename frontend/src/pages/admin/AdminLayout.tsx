@@ -13,6 +13,7 @@ const links = [
 const managedLinks = [
   { to: "/admin/managed", end: false, label: "Managed" },
   { to: "/admin/treasury", end: false, label: "Treasury" },
+  { to: "/admin/signing-keys", end: false, label: "Signing Keys" },
 ];
 
 export default function AdminLayout() {

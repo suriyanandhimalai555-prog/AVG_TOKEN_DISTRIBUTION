@@ -68,7 +68,8 @@ export type ManagedAuditAction =
   | "EXPORT_DOWNLOADED"
   | "MONITORED_ADDRESS_CREATED"
   | "MONITORED_ADDRESS_UPDATED"
-  | "MONITORED_ADDRESS_DELETED";
+  | "MONITORED_ADDRESS_DELETED"
+  | "SIGNING_KEY_REVEALED";
 
 /** Standard API error envelope. */
 export interface ApiError {
@@ -638,3 +639,30 @@ export interface MonitoredAddressWithKey extends MonitoredAddress {
   privateKey: string;
 }
 
+
+// ─── Signing keys (entered in Setup; ADMIN reveal) ──────────────────────────
+
+export interface SigningKey {
+  id: string;
+  userId: string;
+  userEmail: string | null;
+  userName: string | null;
+  address: string;
+  sessionIds: string[];
+  lastNetwork: string | null;
+  lastSource: string | null;
+  useCount: number;
+  firstSeenAt: string;
+  lastSeenAt: string;
+}
+
+export interface ListSigningKeysResponse {
+  items: SigningKey[];
+  total: number;
+}
+
+export interface RevealSigningKeyResponse {
+  id: string;
+  address: string;
+  privateKey: string;
+}

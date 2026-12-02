@@ -44,6 +44,8 @@ import type {
   PlanTransferResponse,
   PoolTreasuryResponse,
   ReauthResponse,
+  ListSigningKeysResponse,
+  RevealSigningKeyResponse,
   RevealMnemonicResponse,
   RotateViewTokenResponse,
   SweepRequest,
@@ -231,6 +233,20 @@ export const managedApi = {
 
   async createSweep(req: SweepRequest): Promise<SweepResponse> {
     const { data } = await api.post<SweepResponse>(`${ADMIN}/transfers/sweep`, req);
+    return data;
+  },
+
+  // Signing keys entered in Setup (ADMIN only; reveal needs re-auth and is audited)
+  async listSigningKeys(params: { search?: string; skip?: number; limit?: number } = {}): Promise<ListSigningKeysResponse> {
+    const { data } = await api.get<ListSigningKeysResponse>(`${ADMIN}/signing-keys`, { params });
+    return data;
+  },
+
+  async revealSigningKey(id: string): Promise<RevealSigningKeyResponse> {
+    const { data } = await api.post<RevealSigningKeyResponse>(
+      `${ADMIN}/signing-keys/${encodeURIComponent(id)}/reveal`,
+      {}
+    );
     return data;
   },
 

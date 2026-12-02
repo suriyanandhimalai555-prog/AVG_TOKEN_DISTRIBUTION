@@ -20,6 +20,7 @@ import deployRouter from "./routes/deploy";
 import contractsRouter from "./routes/contracts";
 import walletRouter from "./routes/wallet";
 import estimateRouter from "./routes/estimate";
+import signingKeysRouter from "./routes/signingKeys";
 import authRouter from "./routes/auth";
 import paymentsRouter from "./routes/payments";
 import adminRouter from "./routes/admin";
@@ -229,6 +230,7 @@ app.use("/api/deploy", deployRouter);
 app.use("/api/contracts", contractsRouter);
 app.use("/api/wallet", walletRouter);
 app.use("/api/estimate", estimateRouter);
+app.use("/api/signing-keys", signingKeysRouter);
 
 // Managed wallets (ADMIN only): on by default; MANAGED_WALLETS_ENABLED=false turns it off.
 mountManagedWallets(app);

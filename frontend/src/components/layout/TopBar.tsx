@@ -4,6 +4,7 @@ import { statusApi } from "@/lib/api";
 import { store } from "@/lib/store";
 import { fmtBnb, fmt } from "@/lib/utils";
 import { WalletButton } from "@/components/wallet/WalletButton";
+import { BROWSER_WALLET_ENABLED } from "@/lib/features";
 
 export default function TopBar() {
   const sessionId = store.getSessionId();
@@ -69,9 +70,11 @@ export default function TopBar() {
         <div className="flex-1" aria-hidden />
       )}
 
-      <div className="ml-auto flex-shrink-0 pl-4">
-        <WalletButton />
-      </div>
+      {BROWSER_WALLET_ENABLED && (
+        <div className="ml-auto flex-shrink-0 pl-4">
+          <WalletButton />
+        </div>
+      )}
     </div>
   );
 }

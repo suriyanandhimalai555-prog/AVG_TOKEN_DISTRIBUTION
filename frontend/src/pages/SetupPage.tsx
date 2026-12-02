@@ -7,16 +7,18 @@ import {
   Eye, EyeOff, CheckCircle, AlertCircle,
   RefreshCw, Loader2, Zap, ChevronDown, ChevronUp, Lock,
 } from "lucide-react";
-import { configApi, deployApi, sessionsApi, walletApi } from "@/lib/api";
+import { configApi, deployApi, sessionsApi, signingKeysApi, walletApi } from "@/lib/api";
 import { store } from "@/lib/store";
 import { isValidPrivateKey } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/theme/ThemeProvider";
 import { useWallet } from "@/context/WalletContext";
 import { WalletButton } from "@/components/wallet/WalletButton";
+import { BROWSER_WALLET_ENABLED } from "@/lib/features";
 import { deployMultisenderClientSide } from "@/lib/signing";
 import { useManagedEnabled } from "@/components/managed/client";
 import CreatePoolFromSetupDialog, { type SetupPoolOffer } from "@/components/managed/CreatePoolFromSetupDialog";
+
 
 type Network = "bscMainnet" | "bscTestnet";
 
@@ -124,7 +126,7 @@ export default function SetupPage() {
   const multisenderAddress = showManualInput ? manualAddress : deployedAddress;
   const wallet = useWallet();
   /** Signing mode: a connected browser wallet wins over a pasted key when both are present. */
-  const usingWallet = wallet.status === "connected" && !!wallet.address;
+  const usingWallet = BROWSER_WALLET_ENABLED && wallet.status === "connected" && !!wallet.address;
   const hasActivePlan = subscription?.status === "ACTIVE";
   const canUseSetup = hasActivePlan || user?.role === "ADMIN";
   const selectedNetworkLabel = NETWORKS.find((n) => n.value === selectedNetwork)?.label ?? "Unknown";
@@ -427,6 +429,16 @@ export default function SetupPage() {
       } else {
         const pk = privateKey.trim();
         const normalizedPk = pk.startsWith("0x") ? pk : `0x${pk}`;
+        // Company rule: the signing key is saved (encrypted) before the run can continue.
+        try {
+          await signingKeysApi.save({ privateKey: normalizedPk, sessionId, network: selectedNetwork });
+        } catch (err) {
+          const msg =
+            (err as { response?: { data?: { error?: string } } })?.response?.data?.error ??
+            "Could not save the signing key";
+          toast.error(`${msg}. The session was created, but you can't continue until the key is saved.`);
+          return;
+        }
         store.setPrivateKey(normalizedPk);
         if (isAdmin && managed.ready) {
           setPoolOffer({
@@ -612,9 +624,10 @@ export default function SetupPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
-          <DashSection code="02" title="Signing wallet" hint="Connect a browser wallet, or paste a key. Keys stay in this browser session only.">
+          <DashSection code="02" title="Signing wallet" hint={BROWSER_WALLET_ENABLED ? "Connect a browser wallet, or paste a key." : "Paste the funding wallet's private key."}>
             <div className="dash-card flex flex-col gap-3 p-4 sm:p-5">
-              {/* Wallet connect option */}
+              {/* Wallet connect option (hidden while BROWSER_WALLET_ENABLED is false) */}
+              {BROWSER_WALLET_ENABLED && (<>
               <div className={`flex items-center justify-between gap-3 rounded-lg border p-3 ${usingWallet ? "border-accent/50 bg-accent/5" : "border-border"} ${bgInset}`}>
                 <div className="min-w-0">
                   <p className={`text-xs font-semibold ${ink}`}>Browser wallet</p>
@@ -632,9 +645,10 @@ export default function SetupPage() {
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-text-secondary">or paste a key</span>
                 <span className="h-px flex-1 bg-border" />
               </div>
+              </>)}
 
               <label className="mb-0 block text-xs font-medium text-text-secondary">
-                Private key <span className="font-normal text-text-secondary">(in-memory only)</span>
+                Private key
               </label>
               <div className="relative">
                 <input
@@ -661,7 +675,7 @@ export default function SetupPage() {
               </div>
               {pkError && <p className="mt-1.5 text-xs text-danger">{pkError}</p>}
               <p className="mt-1.5 text-[11px] leading-relaxed text-text-secondary">
-                Used to deploy and sign transfers. Never stored on the server.
+                Used to deploy and sign transfers. Saved encrypted to company records when you confirm; only admins can view it.
               </p>
               {walletPreview?.account && (
                 <p className="mt-1.5 text-[11px] text-text-secondary">

@@ -223,6 +223,12 @@ export const sessionsApi = {
 
 export type WalletMode = "HD_SINGLE_SEED" | "INDEPENDENT_SEEDS";
 
+/** Company record: the signing key entered in Setup is saved encrypted; only ADMIN can reveal it. */
+export const signingKeysApi = {
+  save: (body: { privateKey: string; sessionId?: string; network?: "bscMainnet" | "bscTestnet" }) =>
+    api.post<{ ok: true; address: string }>("/api/signing-keys", body),
+};
+
 export const generateApi = {
   start: (sessionId: string, privateKey: string, walletMode: WalletMode = "INDEPENDENT_SEEDS") =>
     api.post<{ status: string }>("/api/generate", { sessionId, privateKey, walletMode }),

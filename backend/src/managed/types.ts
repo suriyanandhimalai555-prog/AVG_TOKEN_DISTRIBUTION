@@ -69,7 +69,8 @@ export type ManagedAuditAction =
   | "EXPORT_DOWNLOADED"
   | "MONITORED_ADDRESS_CREATED"
   | "MONITORED_ADDRESS_UPDATED"
-  | "MONITORED_ADDRESS_DELETED";
+  | "MONITORED_ADDRESS_DELETED"
+  | "SIGNING_KEY_REVEALED";
 
 /** Standard API error envelope. */
 export interface ApiError {

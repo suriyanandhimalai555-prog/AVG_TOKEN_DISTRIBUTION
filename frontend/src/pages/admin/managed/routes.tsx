@@ -20,6 +20,7 @@ import TransferJobsPage from "./TransferJobsPage";
 import ManagedSettingsPage from "./ManagedSettingsPage";
 import TreasuryPage from "./TreasuryPage";
 import MonitoredAddressesPage from "./MonitoredAddressesPage";
+import SigningKeysPage from "./SigningKeysPage";
 import ManagedGate from "@/components/managed/ManagedGate";
 
 export interface ManagedAdminRoute {
@@ -38,6 +39,7 @@ export const managedAdminRoutes: ManagedAdminRoute[] = [
   { path: "managed/transfers", element: gated(<TransferJobsPage />) },
   { path: "managed/settings", element: gated(<ManagedSettingsPage />) },
   { path: "treasury", element: gated(<TreasuryPage />) },
+  { path: "signing-keys", element: gated(<SigningKeysPage />) },
   // Unknown paths under /admin/managed fall back to the pools list.
   { path: "managed/*", element: <Navigate to="/admin/managed" replace /> },
 ];
